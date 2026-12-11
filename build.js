@@ -166,7 +166,7 @@ function buildHTML() {
 function computeBuildHash() {
     const hash = crypto.createHash('md5');
     hash.update(fs.readFileSync(path.join(__dirname, COMPILED_CSS), 'utf8'));
-    const jsPattern = /src="((?:shared|sections)\/[^"]+\.js)"/g;
+    const jsPattern = /src="\/?((?:shared|sections)\/[^"]+\.js)"/g;
     const template = fs.readFileSync(path.join(__dirname, TEMPLATE), 'utf8');
     let m;
     while ((m = jsPattern.exec(template)) !== null) {
@@ -179,14 +179,14 @@ function computeBuildHash() {
 }
 
 function cacheBust(html, hash) {
-    // Bust compiled CSS
+    // Bust compiled CSS (relative or root-absolute path)
     html = html.replace(
-        'href="assets/compiled.css"',
-        'href="assets/compiled.css?v=' + hash + '"'
+        /href="(\/?assets\/compiled\.css)"/,
+        'href="$1?v=' + hash + '"'
     );
-    // Bust local JS files (shared/ and sections/)
+    // Bust local JS files (shared/ and sections/, relative or root-absolute)
     html = html.replace(
-        /src="((?:shared|sections)\/[^"]+\.js)"/g,
+        /src="(\/?(?:shared|sections)\/[^"]+\.js)"/g,
         'src="$1?v=' + hash + '"'
     );
     return html;

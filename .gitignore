@@ -43,6 +43,7 @@ dist/
 
 # Reference notes
 notes/
+credentials.md
 
 # Design source files (large PSDs - optional, uncomment to exclude)
 # design/psd/
